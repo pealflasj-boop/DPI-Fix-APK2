@@ -1,0 +1,49 @@
+
+name: Gerar APK DPI Fix
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar SDK
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Extrair projeto
+        run: |
+          unzip -o "DPI-Fix-1.7.6-MobileBuild (1).zip" -d extracted
+
+      - name: Compilar APK
+        run: |
+          gradle --no-daemon -p extracted/DPIFix clean assembleDebug
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPI-Fix-APK
+          path: extracted/DPIFix/app/build/outputs/apk/debug/app-debug.apk
+          
